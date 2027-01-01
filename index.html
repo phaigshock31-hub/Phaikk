@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ไรเดอร์ปลดหนี้ &amp; บัญชี 2027</title>
+<style>
+  :root {
+    --bg: #f1f5f4;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #00b14f; /* Grab green */
+    --green-dark: #008a3d;
+    --red: #dc2626;
+    --blue: #0284c7;
+    --amber: #d97706;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  body.dark {
+    --bg: #0b1120;
+    --card: #152033;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #26354d;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 90px; min-height: 100vh; }
+  .app { max-width: 480px; margin: 0 auto; padding: 14px; }
+
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #00b14f, #059669); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; }
+  .brand h1 { font-size: 16px; line-height: 1.2; font-weight: 800; }
+  .brand p { font-size: 11px; color: var(--muted); }
+  .header-actions { display: flex; gap: 6px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; }
+
+  /* Sync Status Pill */
+  .sync-bar { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; margin-bottom: 12px; font-size: 12px; cursor: pointer; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #16a34a; }
+
+  /* Hero Card (Grab Goal) */
+  .hero { background: linear-gradient(135deg, #00b14f, #047857); color: #fff; border-radius: 20px; padding: 18px; box-shadow: 0 10px 24px rgba(0, 177, 79, 0.25); margin-bottom: 12px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .hero-label { font-size: 13px; opacity: 0.95; font-weight: 600; }
+  .hero-amount { font-size: 38px; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+  .hero-amount span { font-size: 15px; font-weight: 500; opacity: 0.92; }
+  .days-pill { background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 14px; text-align: center; min-width: 78px; }
+  .days-pill small { display: block; font-size: 11px; opacity: 0.9; }
+  .days-pill strong { font-size: 18px; }
+  .hero-divider { height: 1px; background: rgba(255,255,255,0.24); margin: 14px 0; }
+  .hero-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hero-bottom small { font-size: 13px; }
+  .btn-white { background: #fff; color: #047857; border: none; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+
+  /* Cards & Grid */
+  .card { background: var(--card); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 12px; }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+  .badge-pct { background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .progress-bg { width: 100%; height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #00b14f, #22c55e); border-radius: 999px; transition: width 0.3s ease; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-val { font-size: 21px; font-weight: 800; margin: 4px 0; }
+  .text-green { color: var(--green); }
+  .text-red { color: var(--red); }
+  .text-blue { color: var(--blue); }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  /* Flow Link Summary */
+  .link-box { background: var(--bg); border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.6; }
+
+  /* Inputs & Buttons */
+  input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-top: 4px; }
+  .field { margin-bottom: 10px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 12px; background: var(--green); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-danger { background: var(--red); color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 7px 11px; border-radius: 9px; font-size: 12px; cursor: pointer; font-weight: 600; }
+
+  /* Lists */
+  .item-list { display: flex; flex-direction: column; gap: 8px; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); gap: 8px; }
+  .list-item strong { display: block; font-size: 14px; }
+  .list-item small { color: var(--muted); font-size: 11px; }
+
+  /* Tabs */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px 12px; z-index: 100; }
+  .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .nav-btn.active { color: var(--green); }
+  .nav-btn span { font-size: 18px; }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--card); width: 100%; max-width: 420px; border-radius: 20px; padding: 18px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+  .modal h3 { margin-bottom: 12px; font-size: 17px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">🛵</div>
+      <div>
+        <h1>ไรเดอร์ปลดหนี้ &amp; บัญชี</h1>
+        <p>เชื่อมโยงรายรับ • หนี้ • เป้าหมาย Grab</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnSettings" title="ตั้งค่าซิงก์ Google Sheets">⚙️</button>
+      <button class="icon-btn" id="btnExport" title="สำรองข้อมูล JSON">💾</button>
+      <button class="icon-btn" id="btnImport" title="กู้คืนข้อมูล JSON">📂</button>
+      <button class="icon-btn" id="btnTheme" title="โหมดมืด/สว่าง">🌙</button>
+    </div>
+  </header>
+
+  <div class="sync-bar" id="syncBar" title="แตะเพื่อซิงก์ข้อมูลทันที">
+    <div><span class="sync-dot" id="syncDot"></span><span id="syncText">เก็บข้อมูลปลอดภัย 2 ชั้น (เครื่อง + IndexedDB)</span></div>
+    <small class="muted" id="lastSyncTime">แตะ ⚙️ เชื่อมคลาวด์</small>
+  </div>
+
+  <!-- TAB 1: ภาพรวม -->
+  <section id="tab-home" class="tab-panel active">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label">🔥 ต้องวิ่ง Grab / ไรเดอร์เพิ่มวันละ</div>
+          <div class="hero-amount" id="dailyTarget">0 <span>บาท / วัน</span></div>
+        </div>
+        <div class="days-pill">
+          <small>เหลือเวลา</small>
+          <strong id="daysLeft">0 วัน</strong>
+        </div>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-bottom">
+        <small>ต้องหาเพิ่มรวมอีก <strong id="heroShortfall">฿0</strong></small>
+        <button class="btn-white" id="openQuickAdd">+ บันทึกยอด</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 สถานะการปลดหนี้จริง</span>
+        <span class="badge-pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-bg"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="row-between">
+        <span>เงินสดพร้อมจ่าย <strong class="text-green" id="cashReady">฿0</strong></span>
+        <span>ยังขาดอีก <strong class="text-red" id="stillNeed">฿0</strong></span>
+      </div>
+      <div class="row-between" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+        <label for="dueDateInput" style="font-weight:600;">📅 วันครบกำหนดจ่ายหนี้</label>
+        <input type="date" id="dueDateInput" style="width:auto; margin:0;">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="margin:0;">
+        <div class="muted">🧾 หนี้ที่ยังไม่ได้จ่าย</div>
+        <div class="stat-val text-red" id="cardUnpaidDebt">฿0</div>
+        <div class="muted" id="cardTotalDebtSub">ยอดหนี้ทั้งหมด ฿0</div>
+      </div>
+      <div class="card" style="margin:0; cursor:pointer;" onclick="switchTab('tx')">
+        <div class="muted">💵 เงินสดคงเหลือจริง</div>
+        <div class="stat-val text-green" id="cardCash">฿0</div>
+        <div class="muted">รายรับทั้งหมด - รายจ่าย</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🔗 สูตรเชื่อมโยงข้อมูลอัตโนมัติ</span></div>
+      <div class="link-box" id="linkFormulaText">
+        • รายรับทั้งหมด: <strong>฿0</strong> (จาก Grab ฿0)<br>
+        • รายจ่ายทั้งหมด: <strong>฿0</strong><br>
+        • เงินสดพร้อมจ่าย = รายรับ - รายจ่าย = <strong>฿0</strong><br>
+        • หนี้ที่ยังไม่ได้จ่าย = ยอดหนี้ทั้งหมด - ที่จ่ายแล้ว = <strong>฿0</strong><br>
+        • <strong>ต้องหาเพิ่ม</strong> = หนี้ค้างจ่าย - เงินสดพร้อมจ่าย = <strong>฿0</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: แผนวิ่งแกร็บ -->
+  <section id="tab-plan" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>🛵 แผนวิ่ง Grab หารายได้เสริม</span></div>
+      <div class="row-between" style="margin-bottom:8px;"><span>ยอดหนี้ที่ยังไม่ได้จ่าย</span><strong class="text-red" id="planUnpaid">฿0</strong></div>
+      <div class="row-between" style="margin-bottom:8px;"><span>หักเงินสดที่มีอยู่ตอนนี้</span><strong class="text-green" id="planCash">-฿0</strong></div>
+      <div class="row-between" style="margin-bottom:8px; padding-top:8px; border-top:1px solid var(--border);"><span><strong>ต้องหาเพิ่มอีกทั้งหมด</strong></span><strong class="text-red" id="planShortfall">฿0</strong></div>
+      <div class="row-between" style="margin-bottom:8px;"><span>รายได้จาก Grab ที่ทำได้แล้ว</span><strong class="text-blue" id="planGrabEarned">฿0</strong></div>
+      <div class="row-between" style="margin-bottom:8px;"><span>จำนวนวันที่เหลือก่อนครบกำหนด</span><strong id="planDays">0 วัน</strong></div>
+      <div class="row-between" style="margin-bottom:12px;"><span>เป้าหมายขั้นต่ำต่อวัน</span><strong class="text-green" id="planDaily">฿0 / วัน</strong></div>
+      <div class="field">
+        <label>จำลองรายได้ต่อวัน (บาท/วัน)</label>
+        <input type="number" id="simDaily" placeholder="เช่น 500 หรือ 800">
+      </div>
+      <div class="muted" id="simResult">กรอกตัวเลขเพื่อคำนวณว่าจะวิ่งกี่วันถึงจะครบยอดหนี้</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: หนี้ & ยอดค้างจ่าย -->
+  <section id="tab-debt" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>➕ เพิ่มรายการหนี้</span></div>
+      <div class="field"><label>ชื่อรายการหนี้</label><input type="text" id="debtName" placeholder="เช่น ค่างวดรถ / บัตรเครดิต / ยืมเพื่อน"></div>
+      <div class="field"><label>จำนวนเงิน (บาท)</label><input type="number" id="debtAmount" placeholder="0"></div>
+      <button class="btn-primary" id="btnAddDebt">เพิ่มรายการหนี้</button>
+    </div>
+    <div class="grid-2">
+      <div class="card" style="margin:0;">
+        <div class="muted">หนี้ที่ยังไม่ได้จ่าย</div>
+        <div class="stat-val text-red" id="debtTabUnpaid">฿0</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="muted">ยอดหนี้ทั้งหมด</div>
+        <div class="stat-val" id="debtTabTotal">฿0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📋 รายการหนี้ทั้งหมด</span><small class="muted" id="debtCountLabel">0 รายการ</small></div>
+      <div class="item-list" id="debtList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: รายรับ - รายจ่าย -->
+  <section id="tab-tx" class="tab-panel">
+    <div class="grid-2">
+      <div class="card" style="margin:0;">
+        <div class="muted">รายรับทั้งหมด</div>
+        <div class="stat-val text-green" id="txTotalInc">฿0</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="muted">รายจ่ายทั้งหมด</div>
+        <div class="stat-val text-red" id="txTotalExp">฿0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📋 ประวัติรายรับ-รายจ่าย</span><button class="btn-outline" id="openQuickAdd2">+ เพิ่มรายการ</button></div>
+      <div class="item-list" id="txList"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home"><span>⊞</span>ภาพรวม</button>
+  <button class="nav-btn" data-tab="plan"><span>🛵</span>แผนวิ่ง Grab</button>
+  <button class="nav-btn" data-tab="debt"><span>🧾</span>หนี้ทั้งหมด</button>
+  <button class="nav-btn" data-tab="tx"><span>👛</span>รายรับ-จ่าย</button>
+</nav>
+
+<!-- Quick Add Transaction Modal -->
+<div class="modal-backdrop" id="txModal">
+  <div class="modal">
+    <h3>บันทึกรายรับ / รายจ่าย</h3>
+    <div class="field">
+      <label>ประเภท</label>
+      <select id="txType">
+        <option value="income">รายรับ (เงินเข้า)</option>
+        <option value="expense">รายจ่าย (เงินออก)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>ช่องทาง / หมวดหมู่</label>
+      <select id="txCat">
+        <option>Grab (รายได้เสริม)</option>
+        <option>LINE MAN</option>
+        <option>Bolt</option>
+        <option>ShopeeFood</option>
+        <option>เงินเดือน / รายรับอื่น</option>
+        <option>จ่ายชำระหนี้</option>
+        <option>อาหาร / เครื่องดื่ม</option>
+        <option>ค่าไฟ / ค่าชาร์จรถ / เดินทาง</option>
+        <option>ค่าใช้จ่ายทั่วไป</option>
+      </select>
+    </div>
+    <div class="field"><label>จำนวนเงิน (บาท)</label><input type="number" id="txAmount" placeholder="0"></div>
+    <div class="field"><label>หมายเหตุ (ถ้ามี)</label><input type="text" id="txNote" placeholder="เช่น วิ่งช่วงเย็นสัตหีบ"></div>
+    <div class="field"><label>วันที่</label><input type="date" id="txDate"></div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn-outline" style="flex:1;" id="closeModal">ยกเลิก</button>
+      <button class="btn-primary" style="flex:2;" id="btnSaveTx">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3>ตั้งค่าซิงก์ Google Sheets (คลาวด์ถาวร)</h3>
+    <p class="muted" style="margin-bottom:10px;">วาง Web app URL ของ Google Apps Script ที่ลงท้ายด้วย <strong>/exec</strong> เพื่อให้ข้อมูลซิงก์ขึ้นคลาวด์อัตโนมัติทุกครั้งที่กดบันทึก (เปิดข้ามเครื่องได้ไม่หาย)</p>
+    <div class="field">
+      <label>Google Apps Script Web App URL</label>
+      <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn-outline" style="flex:1;" id="closeSettings">ปิด</button>
+      <button class="btn-primary" style="flex:2;" id="btnSaveSettings">บันทึกและซิงก์</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept=".json" style="display:none;">
+
+<script>
+(() => {
+  const STORAGE_KEY = 'rider_debt_2027_linked_v2';
+  const API_URL_KEY = 'rider_debt_2027_api_url_v2';
+  const IDB_NAME = 'RiderDebtBackupDB';
+  const IDB_STORE = 'state';
+
+  const defaultState = () => ({
+    updatedAt: new Date(0).toISOString(),
+    dueDate: '2027-01-31',
+    dark: false,
+    debts: [],
+    transactions: []
+  });
+
+  // IndexedDB dual backup so data survives localStorage glitches
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  async function saveIDB(data) {
+    try {
+      const db = await openIDB();
+      if (!db) return;
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(data, STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  async function loadIDB() {
+    try {
+      const db = await openIDB();
+      if (!db) return null;
+      return new Promise(resolve => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) { return null; }
+  }
+
+  function loadLocalSync() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.debts) && Array.isArray(p.transactions)) return p;
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  let state = loadLocalSync();
+  let syncTimer = null;
+
+  function getApiUrl() {
+    return (localStorage.getItem(API_URL_KEY) || '').trim();
+  }
+
+  function setSyncUI(status, text, subText) {
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    const sub = document.getElementById('lastSyncTime');
+    dot.style.background = status === 'ok' ? '#16a34a' : status === 'busy' ? '#0284c7' : '#d97706';
+    txt.textContent = text;
+    if (subText !== undefined) sub.textContent = subText;
+  }
+
+  function saveAll() {
+    state.updatedAt = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveIDB(state);
+    render();
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushToCloud, 700);
+  }
+
+  async function pushToCloud() {
+    const apiUrl = getApiUrl();
+    if (!apiUrl) {
+      setSyncUI('ok', 'บันทึกปลอดภัยในเครื่อง 2 ชั้น (localStorage + IndexedDB)', 'แตะ ⚙️ เชื่อมคลาวด์');
+      return;
+    }
+    setSyncUI('busy', 'กำลังซิงก์ขึ้น Google Sheets...', '');
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ data: { [STORAGE_KEY]: JSON.stringify(state) } })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'push failed');
+      const hhmm = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      setSyncUI('ok', 'ซิงก์ Google Sheets แล้ว (ไม่หายข้ามเครื่อง)', `อัปเดต ${hhmm}`);
+    } catch (e) {
+      setSyncUI('warn', 'ออฟไลน์ (เซฟไว้ในเครื่อง 2 ชั้นแล้ว)', 'แตะเพื่อลองใหม่');
+    }
+  }
+
+  async function pullFromCloud() {
+    const apiUrl = getApiUrl();
+    if (!apiUrl) return;
+    setSyncUI('busy', 'กำลังเช็กยอดล่าสุดจาก Sheets...', '');
+    try {
+      const res = await fetch(apiUrl + '?t=' + Date.now());
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'pull failed');
+      const cloudRaw = json.data && json.data[STORAGE_KEY];
+      if (!cloudRaw) {
+        await pushToCloud();
+        return;
+      }
+      const cloudState = JSON.parse(cloudRaw);
+      const cloudTime = new Date(cloudState.updatedAt || 0).getTime();
+      const localTime = new Date(state.updatedAt || 0).getTime();
+      if (cloudTime > localTime) {
+        state = cloudState;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveIDB(state);
+        render();
+        const hhmm = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        setSyncUI('ok', 'ดึงยอดล่าสุดจาก Sheets แล้ว', `อัปเดต ${hhmm}`);
+      } else if (localTime > cloudTime) {
+        await pushToCloud();
+      } else {
+        const hhmm = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        setSyncUI('ok', 'ซิงก์ตรงกับ Sheets แล้ว', `เช็กเมื่อ ${hhmm}`);
+      }
+    } catch (e) {
+      setSyncUI('warn', 'ออฟไลน์ (ใช้ข้อมูลสำรองในเครื่อง)', 'แตะเพื่อลองใหม่');
+    }
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 });
+  }
+
+  function calc() {
+    const income = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+    const expense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+    const grabIncome = state.transactions
+      .filter(t => t.type === 'income' && String(t.category || '').toLowerCase().includes('grab'))
+      .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+    const cash = income - expense;
+    const totalDebt = state.debts.reduce((s, d) => s + Number(d.amount || 0), 0);
+    const paidDebt = state.debts.filter(d => d.paid).reduce((s, d) => s + Number(d.amount || 0), 0);
+    const unpaidDebt = state.debts.filter(d => !d.paid).reduce((s, d) => s + Number(d.amount || 0), 0);
+
+    const needMore = Math.max(0, unpaidDebt - Math.max(0, cash));
+    const pct = totalDebt > 0
+      ? Math.min(100, Math.max(0, Math.round(((paidDebt + Math.max(0, cash)) / totalDebt) * 100)))
+      : 0;
+
+    const today = new Date(); today.setHours(0,0,0,0);
+    const due = new Date((state.dueDate || '2027-01-31') + 'T00:00:00');
+    const diffDays = Math.max(1, Math.ceil((due - today) / 86400000));
+    const daily = needMore > 0 ? Math.ceil(needMore / diffDays) : 0;
+
+    return { income, expense, grabIncome, cash, totalDebt, paidDebt, unpaidDebt, needMore, pct, diffDays, daily };
+  }
+
+  function render() {
+    document.body.classList.toggle('dark', !!state.dark);
+    document.getElementById('btnTheme').textContent = state.dark ? '☀️' : '🌙';
+    const c = calc();
+
+    // Home
+    document.getElementById('dailyTarget').innerHTML = `${fmt(c.daily)} <span>บาท / วัน</span>`;
+    document.getElementById('daysLeft').textContent = `${c.diffDays} วัน`;
+    document.getElementById('heroShortfall').textContent = `฿${fmt(c.needMore)}`;
+    document.getElementById('progressPct').textContent = `${c.pct}%`;
+    document.getElementById('progressFill').style.width = `${c.pct}%`;
+    document.getElementById('cashReady').textContent = `฿${fmt(c.cash)}`;
+    document.getElementById('stillNeed').textContent = `฿${fmt(c.needMore)}`;
+    document.getElementById('cardUnpaidDebt').textContent = `฿${fmt(c.unpaidDebt)}`;
+    document.getElementById('cardTotalDebtSub').textContent = `ยอดหนี้ทั้งหมด ฿${fmt(c.totalDebt)}`;
+    document.getElementById('cardCash').textContent = `฿${fmt(c.cash)}`;
+    document.getElementById('dueDateInput').value = state.dueDate || '2027-01-31';
+
+    document.getElementById('linkFormulaText').innerHTML =
+      `• รายรับทั้งหมด: <strong>฿${fmt(c.income)}</strong> (จาก Grab ฿${fmt(c.grabIncome)})<br>` +
+      `• รายจ่ายทั้งหมด: <strong>฿${fmt(c.expense)}</strong><br>` +
+      `• เงินสดพร้อมจ่าย = รายรับ - รายจ่าย = <strong>฿${fmt(c.cash)}</strong><br>` +
+      `• หนี้ที่ยังไม่ได้จ่าย = ยอดหนี้ทั้งหมด (฿${fmt(c.totalDebt)}) - ที่จ่ายแล้ว (฿${fmt(c.paidDebt)}) = <strong>฿${fmt(c.unpaidDebt)}</strong><br>` +
+      `• <strong>ต้องวิ่ง Grab เพิ่ม</strong> = หนี้ค้างจ่าย - เงินสดพร้อมจ่าย = <strong class="text-red">฿${fmt(c.needMore)}</strong>`;
+
+    // Plan tab
+    document.getElementById('planUnpaid').textContent = `฿${fmt(c.unpaidDebt)}`;
+    document.getElementById('planCash').textContent = `-฿${fmt(Math.max(0, c.cash))}`;
+    document.getElementById('planShortfall').textContent = `฿${fmt(c.needMore)}`;
+    document.getElementById('planGrabEarned').textContent = `฿${fmt(c.grabIncome)}`;
+    document.getElementById('planDays').textContent = `${c.diffDays} วัน`;
+    document.getElementById('planDaily').textContent = `฿${fmt(c.daily)} / วัน`;
+    updateSim();
+
+    // Debts tab
+    document.getElementById('debtTabUnpaid').textContent = `฿${fmt(c.unpaidDebt)}`;
+    document.getElementById('debtTabTotal').textContent = `฿${fmt(c.totalDebt)}`;
+    document.getElementById('debtCountLabel').textContent = `${state.debts.length} รายการ`;
+    const debtList = document.getElementById('debtList');
+    debtList.innerHTML = state.debts.length ? '' : '<div class="muted">ยังไม่มีรายการหนี้ — เพิ่มรายการด้านบนได้เลย</div>';
+    state.debts.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'list-item';
+      el.innerHTML = `
+        <div>
+          <strong style="${d.paid ? 'text-decoration:line-through;opacity:0.55;' : ''}">${d.name}</strong>
+          <small>฿${fmt(d.amount)} • ${d.paid ? 'จ่ายแล้ว' : 'ยังไม่ได้จ่าย'}</small>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-outline" data-toggle="${d.id}">${d.paid ? 'คืนสถานะ' : 'จ่ายแล้ว'}</button>
+          <button class="btn-danger" data-del-debt="${d.id}">ลบ</button>
+        </div>`;
+      debtList.appendChild(el);
+    });
+
+    // Transactions tab
+    document.getElementById('txTotalInc').textContent = `฿${fmt(c.income)}`;
+    document.getElementById('txTotalExp').textContent = `฿${fmt(c.expense)}`;
+    const txList = document.getElementById('txList');
+    const sortedTx = [...state.transactions].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+    txList.innerHTML = sortedTx.length ? '' : '<div class="muted">ยังไม่มีรายการรายรับ-รายจ่าย</div>';
+    sortedTx.forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'list-item';
+      const isInc = t.type === 'income';
+      el.innerHTML = `
+        <div>
+          <strong>${t.category} ${t.note ? '• ' + t.note : ''}</strong>
+          <small>${t.date || ''} • ${isInc ? 'รายรับ' : 'รายจ่าย'}</small>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong class="${isInc ? 'text-green' : 'text-red'}">${isInc ? '+' : '-'}฿${fmt(t.amount)}</strong>
+          <button class="btn-danger" data-del-tx="${t.id}">ลบ</button>
+        </div>`;
+      txList.appendChild(el);
+    });
+  }
+
+  function updateSim() {
+    const val = Number(document.getElementById('simDaily').value || 0);
+    const out = document.getElementById('simResult');
+    const c = calc();
+    if (val <= 0) {
+      out.textContent = 'กรอกตัวเลขเพื่อคำนวณว่าจะวิ่งกี่วันถึงจะครบยอดหนี้';
+      return;
+    }
+    if (c.needMore === 0) {
+      out.textContent = 'ตอนนี้เงินสดพอจ่ายหนี้ที่ค้างอยู่ครบแล้ว!';
+      return;
+    }
+    const needDays = Math.ceil(c.needMore / val);
+    out.textContent = `หากวิ่งได้วันละ ฿${fmt(val)} จะเก็บเงินครบ ฿${fmt(c.needMore)} ในประมาณ ${needDays} วัน`;
+  }
+
+  window.switchTab = function(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
+  };
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('syncBar').addEventListener('click', () => {
+    if (getApiUrl()) pullFromCloud();
+    else document.getElementById('btnSettings').click();
+  });
+  document.getElementById('btnTheme').addEventListener('click', () => { state.dark = !state.dark; saveAll(); });
+  document.getElementById('dueDateInput').addEventListener('change', (e) => { if (e.target.value) { state.dueDate = e.target.value; saveAll(); } });
+  document.getElementById('simDaily').addEventListener('input', updateSim);
+
+  function openModal() {
+    document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txNote').value = '';
+    document.getElementById('txModal').classList.add('open');
+  }
+  document.getElementById('openQuickAdd').addEventListener('click', openModal);
+  document.getElementById('openQuickAdd2').addEventListener('click', openModal);
+  document.getElementById('closeModal').addEventListener('click', () => document.getElementById('txModal').classList.remove('open'));
+
+  document.getElementById('btnSettings').addEventListener('click', () => {
+    document.getElementById('apiUrlInput').value = getApiUrl();
+    document.getElementById('settingsModal').classList.add('open');
+  });
+  document.getElementById('closeSettings').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('open'));
+  document.getElementById('btnSaveSettings').addEventListener('click', () => {
+    const url = document.getElementById('apiUrlInput').value.trim();
+    if (url && !url.startsWith('https://script.google.com')) {
+      return alert('URL ต้องขึ้นต้นด้วย https://script.google.com และลงท้ายด้วย /exec');
+    }
+    if (url) localStorage.setItem(API_URL_KEY, url);
+    else localStorage.removeItem(API_URL_KEY);
+    document.getElementById('settingsModal').classList.remove('open');
+    pullFromCloud();
+  });
+
+  document.getElementById('btnSaveTx').addEventListener('click', () => {
+    const amount = Number(document.getElementById('txAmount').value);
+    if (!amount || amount <= 0) return alert('กรุณากรอกจำนวนเงินให้ถูกต้อง');
+    state.transactions.push({
+      id: 't' + Date.now(),
+      type: document.getElementById('txType').value,
+      category: document.getElementById('txCat').value,
+      amount,
+      note: document.getElementById('txNote').value.trim(),
+      date: document.getElementById('txDate').value || new Date().toISOString().slice(0, 10)
+    });
+    document.getElementById('txModal').classList.remove('open');
+    saveAll();
+  });
+
+  document.getElementById('btnAddDebt').addEventListener('click', () => {
+    const name = document.getElementById('debtName').value.trim();
+    const amount = Number(document.getElementById('debtAmount').value);
+    if (!name || !amount || amount <= 0) return alert('กรุณากรอกชื่อรายการหนี้และจำนวนเงิน');
+    state.debts.push({ id: 'd' + Date.now(), name, amount, paid: false });
+    document.getElementById('debtName').value = '';
+    document.getElementById('debtAmount').value = '';
+    saveAll();
+  });
+
+  document.body.addEventListener('click', (e) => {
+    const tog = e.target.dataset.toggle;
+    const delD = e.target.dataset.delDebt;
+    const delT = e.target.dataset.delTx;
+    if (tog) {
+      const d = state.debts.find(x => x.id === tog);
+      if (d) { d.paid = !d.paid; saveAll(); }
+    } else if (delD) {
+      if (confirm('ลบรายการหนี้นี้?')) { state.debts = state.debts.filter(x => x.id !== delD); saveAll(); }
+    } else if (delT) {
+      if (confirm('ลบรายการนี้?')) { state.transactions = state.transactions.filter(x => x.id !== delT); saveAll(); }
+    }
+  });
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `rider-debt-2027-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  });
+  document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.debts) || !Array.isArray(parsed.transactions)) throw new Error('bad file');
+        state = parsed;
+        saveAll();
+        alert('กู้คืนข้อมูลเรียบร้อยแล้ว');
+      } catch (err) { alert('ไม่สามารถอ่านไฟล์สำรองได้'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // Restore from IndexedDB if localStorage was wiped
+  (async () => {
+    const idbData = await loadIDB();
+    if (idbData && Array.isArray(idbData.debts) && Array.isArray(idbData.transactions)) {
+      const idbTime = new Date(idbData.updatedAt || 0).getTime();
+      const localTime = new Date(state.updatedAt || 0).getTime();
+      if (idbTime > localTime) {
+        state = idbData;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    }
+    render();
+    pullFromCloud();
+  })();
+})();
+</script>
+</body>
+</html>
